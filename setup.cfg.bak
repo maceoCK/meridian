@@ -1,0 +1,290 @@
+[metadata]
+name = meridian
+version = 0.1.0
+description = AI-powered web content analysis system
+long_description = file: README.md
+long_description_content_type = text/markdown
+author = Meridian Team
+author_email = team@meridian.ai
+url = https://github.com/meridian/meridian
+license = MIT
+license_files = LICENSE
+classifiers =
+    Development Status :: 3 - Alpha
+    Intended Audience :: Developers
+    License :: OSI Approved :: MIT License
+    Programming Language :: Python :: 3
+    Programming Language :: Python :: 3.11
+    Programming Language :: Python :: 3.12
+    Topic :: Software Development :: Libraries
+    Topic :: Scientific/Engineering :: Artificial Intelligence
+
+[options]
+python_requires = >=3.11
+packages = find:
+package_dir =
+    = backend
+include_package_data = True
+zip_safe = False
+
+[options.packages.find]
+where = backend
+exclude =
+    tests*
+    testing*
+    docs*
+    scripts*
+
+[options.extras_require]
+dev =
+    pytest>=7.4.0
+    pytest-cov>=4.1.0
+    pytest-asyncio>=0.21.0
+    pytest-mock>=3.11.0
+    pytest-timeout>=2.1.0
+    pytest-xdist>=3.3.0
+    pytest-benchmark>=4.0.0
+    black>=23.0.0
+    ruff>=0.1.0
+    mypy>=1.5.0
+    isort>=5.12.0
+    pre-commit>=3.4.0
+    ipython>=8.14.0
+    ipdb>=0.13.13
+    
+test =
+    pytest>=7.4.0
+    pytest-cov>=4.1.0
+    pytest-asyncio>=0.21.0
+    pytest-mock>=3.11.0
+    httpx>=0.24.0
+    faker>=19.0.0
+    factory-boy>=3.3.0
+    freezegun>=1.2.0
+
+docs =
+    sphinx>=7.0.0
+    sphinx-rtd-theme>=1.3.0
+    sphinx-autodoc-typehints>=1.24.0
+    sphinxcontrib-mermaid>=0.9.0
+    myst-parser>=2.0.0
+
+[options.entry_points]
+console_scripts =
+    meridian = backend.app.cli:main
+
+[flake8]
+max-line-length = 100
+max-complexity = 10
+extend-ignore = E203, E266, E501, W503
+exclude =
+    .git,
+    __pycache__,
+    .venv,
+    venv,
+    env,
+    .eggs,
+    *.egg,
+    build,
+    dist,
+    .pytest_cache,
+    .mypy_cache,
+    .ruff_cache,
+    migrations,
+    alembic
+per-file-ignores =
+    __init__.py: F401
+    backend/app/config.py: E501
+    backend/tests/*: F401,F811
+
+[mypy]
+python_version = 3.11
+warn_return_any = True
+warn_unused_configs = True
+warn_redundant_casts = True
+warn_unused_ignores = True
+warn_no_return = True
+warn_unreachable = True
+strict_equality = True
+disallow_untyped_defs = True
+disallow_any_generics = True
+disallow_untyped_calls = True
+disallow_incomplete_defs = True
+check_untyped_defs = True
+no_implicit_optional = True
+show_error_codes = True
+show_error_context = True
+pretty = True
+plugins = pydantic.mypy, sqlalchemy.ext.mypy.plugin
+
+# Ignore missing imports for third-party libraries
+[mypy-pytest.*]
+ignore_missing_imports = True
+
+[mypy-redis.*]
+ignore_missing_imports = True
+
+[mypy-rq.*]
+ignore_missing_imports = True
+
+[mypy-httpx.*]
+ignore_missing_imports = True
+
+[mypy-uvicorn.*]
+ignore_missing_imports = True
+
+[mypy-alembic.*]
+ignore_missing_imports = True
+
+[mypy-passlib.*]
+ignore_missing_imports = True
+
+[mypy-jose.*]
+ignore_missing_imports = True
+
+[mypy-emails.*]
+ignore_missing_imports = True
+
+[isort]
+profile = black
+line_length = 100
+multi_line_output = 3
+include_trailing_comma = True
+force_grid_wrap = 0
+use_parentheses = True
+ensure_newline_before_comments = True
+skip_gitignore = True
+skip = migrations,alembic,.venv,venv,env
+known_first_party = backend,app
+known_third_party = fastapi,pydantic,sqlalchemy,redis,pytest
+
+[black]
+line-length = 100
+target-version = ['py311']
+include = '\.pyi?$'
+exclude = '''
+/(
+    \.git
+  | \.hg
+  | \.mypy_cache
+  | \.tox
+  | \.venv
+  | _build
+  | buck-out
+  | build
+  | dist
+  | migrations
+  | alembic
+)/
+'''
+
+[ruff]
+target-version = "py311"
+line-length = 100
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # isort
+    "C",    # flake8-comprehensions
+    "B",    # flake8-bugbear
+    "UP",   # pyupgrade
+    "S",    # flake8-bandit
+    "A",    # flake8-builtins
+    "DTZ",  # flake8-datetimez
+    "ICN",  # flake8-import-conventions
+    "PIE",  # flake8-pie
+    "PT",   # flake8-pytest-style
+    "Q",    # flake8-quotes
+    "RET",  # flake8-return
+    "SIM",  # flake8-simplify
+    "TID",  # flake8-tidy-imports
+    "TCH",  # flake8-type-checking
+    "ARG",  # flake8-unused-arguments
+    "PTH",  # flake8-use-pathlib
+    "ERA",  # eradicate
+    "PL",   # Pylint
+    "RUF",  # Ruff-specific rules
+]
+ignore = [
+    "E501",  # line too long (handled by black)
+    "B008",  # do not perform function calls in argument defaults
+    "C901",  # too complex
+    "S101",  # assert used
+    "A003",  # class attribute shadows builtin
+    "PLR0913", # too many arguments
+    "PTH123", # use Path.open() instead of open()
+]
+fixable = ["ALL"]
+unfixable = []
+exclude = [
+    ".git",
+    ".ruff_cache",
+    ".venv",
+    "venv",
+    "migrations",
+    "alembic",
+]
+per-file-ignores = {"tests/*" = ["S101", "ARG001", "ARG002"]}
+
+[ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
+
+[ruff.isort]
+known-first-party = ["backend", "app"]
+
+[tool.bandit]
+exclude_dirs = ["tests", "migrations", "alembic", ".venv", "venv"]
+skips = ["B101", "B601"]
+tests = ["B201", "B301"]
+
+[tool.coverage.run]
+source = ["backend/app"]
+branch = true
+parallel = true
+omit = [
+    "*/tests/*",
+    "*/test_*.py",
+    "*/__init__.py",
+    "*/migrations/*",
+    "*/alembic/*",
+    "*/conftest.py",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "def __str__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+    "@abstractmethod",
+]
+precision = 2
+show_missing = true
+skip_covered = false
+
+[tool.coverage.html]
+directory = "htmlcov"
+title = "Meridian Coverage Report"
+
+[tool.coverage.xml]
+output = "coverage.xml"
+
+[wheel]
+universal = 0
+
+[bdist_wheel]
+universal = 0
+
+[aliases]
+test = pytest
+
+[egg_info]
+tag_build = 
+tag_date = 0

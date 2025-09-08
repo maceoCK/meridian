@@ -1,0 +1,144 @@
+# CODEOWNERS file for automatic code review assignments
+# Documentation: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Order matters! The last matching pattern takes precedence.
+# Use @username for individuals or @org/team-name for teams.
+
+# Global owners - These users will be requested for review on all changes
+* @meridian/engineering-leads
+
+# Documentation
+*.md @meridian/docs-team @meridian/engineering-leads
+/docs/ @meridian/docs-team
+README.md @meridian/docs-team @meridian/product-team
+ARCHITECTURE.md @meridian/architects @meridian/engineering-leads
+
+# CI/CD and DevOps
+/.github/ @meridian/devops-team @meridian/platform-team
+/.github/workflows/ @meridian/devops-team @meridian/platform-team
+/scripts/ @meridian/devops-team @meridian/platform-team
+Dockerfile* @meridian/devops-team @meridian/platform-team
+docker-compose*.yml @meridian/devops-team @meridian/platform-team
+.dockerignore @meridian/devops-team
+Makefile @meridian/devops-team @meridian/platform-team
+
+# Backend Python code
+/backend/ @meridian/backend-team
+/backend/app/api/ @meridian/backend-team @meridian/api-team
+/backend/app/models/ @meridian/backend-team @meridian/data-team
+/backend/app/services/ @meridian/backend-team
+/backend/app/workers/ @meridian/backend-team @meridian/data-processing-team
+/backend/app/providers/ @meridian/backend-team @meridian/integrations-team
+/backend/app/analyzers/ @meridian/backend-team @meridian/ml-team
+/backend/tests/ @meridian/backend-team @meridian/qa-team
+/backend/alembic/ @meridian/backend-team @meridian/data-team
+/backend/migrations/ @meridian/backend-team @meridian/data-team
+requirements*.txt @meridian/backend-team
+pyproject.toml @meridian/backend-team
+setup.cfg @meridian/backend-team
+pytest.ini @meridian/backend-team
+
+# Frontend TypeScript/JavaScript code
+/frontend/ @meridian/frontend-team
+/frontend/src/components/ @meridian/frontend-team @meridian/ux-team
+/frontend/src/pages/ @meridian/frontend-team
+/frontend/src/hooks/ @meridian/frontend-team
+/frontend/src/services/ @meridian/frontend-team @meridian/api-team
+/frontend/src/styles/ @meridian/frontend-team @meridian/ux-team
+/frontend/src/utils/ @meridian/frontend-team
+/frontend/tests/ @meridian/frontend-team @meridian/qa-team
+/frontend/public/ @meridian/frontend-team @meridian/ux-team
+package*.json @meridian/frontend-team
+tsconfig*.json @meridian/frontend-team
+.eslintrc* @meridian/frontend-team
+.prettierrc* @meridian/frontend-team
+vite.config.* @meridian/frontend-team
+next.config.* @meridian/frontend-team
+
+# Infrastructure as Code
+/infrastructure/ @meridian/infrastructure-team @meridian/platform-team
+/terraform/ @meridian/infrastructure-team @meridian/platform-team
+/k8s/ @meridian/infrastructure-team @meridian/platform-team
+/helm/ @meridian/infrastructure-team @meridian/platform-team
+*.tf @meridian/infrastructure-team
+*.tfvars @meridian/infrastructure-team
+terragrunt.hcl @meridian/infrastructure-team
+
+# Database and migrations
+/database/ @meridian/data-team @meridian/backend-team
+*.sql @meridian/data-team @meridian/backend-team
+/docker/postgres/ @meridian/data-team @meridian/devops-team
+
+# Security-sensitive files
+.env* @meridian/security-team @meridian/engineering-leads
+*secret* @meridian/security-team @meridian/engineering-leads
+*token* @meridian/security-team @meridian/engineering-leads
+*key* @meridian/security-team @meridian/engineering-leads
+/backend/app/auth/ @meridian/security-team @meridian/backend-team
+/backend/app/security/ @meridian/security-team @meridian/backend-team
+
+# Configuration files
+*.ini @meridian/platform-team
+*.cfg @meridian/platform-team
+*.conf @meridian/platform-team
+*.config.* @meridian/platform-team
+.gitignore @meridian/engineering-leads
+.gitattributes @meridian/engineering-leads
+.editorconfig @meridian/engineering-leads
+
+# Testing and Quality
+*test* @meridian/qa-team
+*spec* @meridian/qa-team
+/tests/ @meridian/qa-team
+/e2e/ @meridian/qa-team
+/integration/ @meridian/qa-team
+.pre-commit-config.yaml @meridian/qa-team @meridian/engineering-leads
+
+# Machine Learning and AI
+/ml/ @meridian/ml-team
+/models/ @meridian/ml-team
+/notebooks/ @meridian/ml-team @meridian/data-science-team
+*.ipynb @meridian/ml-team @meridian/data-science-team
+/backend/app/llm/ @meridian/ml-team @meridian/backend-team
+/backend/app/embeddings/ @meridian/ml-team @meridian/backend-team
+
+# API Documentation
+/openapi/ @meridian/api-team @meridian/docs-team
+swagger*.yml @meridian/api-team @meridian/docs-team
+openapi*.yml @meridian/api-team @meridian/docs-team
+
+# Dependencies and package management
+Pipfile* @meridian/backend-team @meridian/security-team
+poetry.lock @meridian/backend-team @meridian/security-team
+yarn.lock @meridian/frontend-team @meridian/security-team
+pnpm-lock.yaml @meridian/frontend-team @meridian/security-team
+package-lock.json @meridian/frontend-team @meridian/security-team
+.github/dependabot.yml @meridian/security-team @meridian/devops-team
+
+# Legal and licensing
+LICENSE* @meridian/legal @meridian/engineering-leads
+NOTICE* @meridian/legal @meridian/engineering-leads
+PATENTS* @meridian/legal @meridian/engineering-leads
+COPYING* @meridian/legal @meridian/engineering-leads
+
+# Project management
+.github/ISSUE_TEMPLATE/ @meridian/product-team @meridian/engineering-leads
+.github/PULL_REQUEST_TEMPLATE/ @meridian/engineering-leads
+CONTRIBUTING.md @meridian/engineering-leads @meridian/docs-team
+CODE_OF_CONDUCT.md @meridian/engineering-leads @meridian/hr-team
+
+# Monitoring and observability
+/monitoring/ @meridian/sre-team @meridian/platform-team
+/grafana/ @meridian/sre-team @meridian/platform-team
+/prometheus/ @meridian/sre-team @meridian/platform-team
+/logs/ @meridian/sre-team @meridian/platform-team
+
+# Performance and optimization
+/benchmarks/ @meridian/performance-team @meridian/backend-team
+/load-tests/ @meridian/performance-team @meridian/qa-team
+*benchmark* @meridian/performance-team
+*perf* @meridian/performance-team
+
+# Emergency overrides - These users can approve any PR in case of emergency
+# They should be used sparingly and only when necessary
+.github/CODEOWNERS @meridian/cto @meridian/vp-engineering

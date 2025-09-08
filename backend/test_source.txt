@@ -1,0 +1,10 @@
+This is a test document for source upload functionality.
+It contains some sample text that can be used to test the source management endpoints.
+
+The system should be able to:
+1. Upload this file
+2. Extract its text content
+3. Generate embeddings for semantic search
+4. Store the document metadata
+
+This is just a simple test file to verify the functionality.
