@@ -1,15 +1,128 @@
-# Meridian AI Agent System
+# Meridian - Signal Detection System
 
-An intelligent web content analysis system that uses LLMs to extract insights from web pages based on natural language prompts.
+## Founding Full-Stack Engineer - Take Home Challenge
+
+### Context
+This is a prototype implementation of Spice, an advanced signal detection system for consumer brands powered by large language models. The system analyzes thousands of AI-generated answers daily to help customers understand their performance through actionable insights.
+
+### Problem Statement
+The system addresses the following requirements:
+1. **Web Search**: Searches the web for results relevant to natural-language prompts (e.g., "What is the best authentication provider for my application?")
+2. **Insight Analysis**: Analyzes retrieved responses for meaningful insights using LLM-powered analysis
+3. **Data Storage & API**: Stores all results and analysis insights, surfacing them via an API and web UI for marketers to understand insights
 
 ## Architecture Overview
 
+### System Architecture Diagram
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                           USER INTERFACE                             │
+│                                                                      │
+│  ┌──────────────────────────────────────────────────────────────┐  │
+│  │                    Next.js Frontend (Port 3000)               │  │
+│  │  - React Components                                           │  │
+│  │  - Material-UI Design                                         │  │
+│  │  - Real-time WebSocket Updates                                │  │
+│  └────────────────▲──────────────────────────────────────────────┘  │
+│                   │                                                  │
+└───────────────────┼──────────────────────────────────────────────────┘
+                    │
+                    │ HTTP/WebSocket
+                    │
+┌───────────────────▼──────────────────────────────────────────────────┐
+│                         BACKEND SERVICES                             │
+│                                                                      │
+│  ┌──────────────────────────────────────────────────────────────┐  │
+│  │              FastAPI Backend (Port 8000)                      │  │
+│  │                                                                │  │
+│  │  ┌─────────────┐  ┌─────────────┐  ┌────────────────────┐   │  │
+│  │  │   API       │  │  Analysis   │  │    WebSocket       │   │  │
+│  │  │  Endpoints  │──│   Pipeline  │──│     Handler        │   │  │
+│  │  └─────────────┘  └──────┬──────┘  └────────────────────┘   │  │
+│  │                           │                                   │  │
+│  │  ┌─────────────────────────▼──────────────────────────────┐  │  │
+│  │  │              Service Layer                              │  │  │
+│  │  │  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌──────────┐ │  │  │
+│  │  │  │ Search  │  │  LLM    │  │Embedding│  │  Insight  │ │  │  │
+│  │  │  │ Service │  │ Service │  │ Service │  │ Extractor │ │  │  │
+│  │  │  └────┬────┘  └────┬────┘  └────┬────┘  └─────┬────┘ │  │  │
+│  │  └───────┼─────────────┼────────────┼─────────────┼──────┘  │  │
+│  └──────────┼─────────────┼────────────┼─────────────┼──────────┘  │
+│             │             │            │             │              │
+└─────────────┼─────────────┼────────────┼─────────────┼──────────────┘
+              │             │            │             │
+              ▼             ▼            ▼             ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│                      EXTERNAL SERVICES                              │
+│                                                                      │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────────────────┐ │
+│  │   Tavily     │  │  OpenRouter  │  │     FastEmbed             │ │
+│  │  Search API  │  │   LLM API    │  │  (Local Embeddings)       │ │
+│  └──────────────┘  └──────────────┘  └──────────────────────────┘ │
+└─────────────────────────────────────────────────────────────────────┘
+              
+┌─────────────────────────────────────────────────────────────────────┐
+│                        DATA STORAGE                                 │
+│                                                                      │
+│  ┌──────────────────────────────────────────────────────────────┐  │
+│  │            PostgreSQL Database (Port 5432)                    │  │
+│  │                                                                │  │
+│  │  Tables:                                                      │  │
+│  │  - runs: Analysis run metadata                                │  │
+│  │  - prompts: User input prompts                                │  │
+│  │  - sources: Web search results                                │  │
+│  │  - insights: Extracted insights                               │  │
+│  │  - embeddings: Vector embeddings (pgvector)                   │  │
+│  │                                                                │  │
+│  └──────────────────────────────────────────────────────────────┘  │
+│                                                                      │
+│  ┌──────────────────────────────────────────────────────────────┐  │
+│  │              Redis Cache (Port 6379)                          │  │
+│  │  - Session management                                         │  │
+│  │  - API response caching                                       │  │
+│  │  - Rate limiting                                              │  │
+│  └──────────────────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+### Data Flow
+
+1. **Input Phase**
+   - User submits prompts via Next.js UI or REST API
+   - Prompts are validated and stored in PostgreSQL
+   - A new analysis run is created with unique ID
+
+2. **Search Phase**
+   - Backend queries Tavily API for each prompt
+   - Search results are fetched, cleaned, and stored
+   - Web content is extracted and preprocessed
+
+3. **Analysis Phase**
+   - OpenRouter LLM analyzes search results
+   - Insights are extracted using custom prompts
+   - FastEmbed generates vector embeddings locally
+
+4. **Storage Phase**
+   - All data persisted to PostgreSQL
+   - Vector embeddings stored with pgvector
+   - Redis caches frequently accessed data
+
+5. **Retrieval Phase**
+   - Frontend queries insights via REST API
+   - WebSocket provides real-time status updates
+   - Semantic search enables insight discovery
+
+### Technology Stack
+
 - **Backend**: FastAPI with async Python
 - **Database**: PostgreSQL with pgvector extension for semantic search
-- **Queue**: Redis for job queuing and caching
-- **Storage**: MinIO (S3-compatible) for file storage
-- **Frontend**: React-based web interface (placeholder)
-- **LLM Integration**: OpenAI and Anthropic API support
+- **Cache**: Redis for session management and caching
+- **Frontend**: Next.js with React and Material-UI
+- **Search**: Tavily API for web search
+- **LLM**: OpenRouter for multi-model LLM access
+- **Embeddings**: FastEmbed for local vector generation
+- **Container**: Docker and Docker Compose for orchestration
 
 ## Prerequisites
 
@@ -231,10 +344,39 @@ chmod +x scripts/dev.sh
 4. Use conventional commit messages
 5. Keep commits focused and atomic
 
+## Deliverables
+
+This submission includes:
+
+1. **Codebase**: Complete project repository with backend and frontend implementation
+2. **Architecture Diagram**: Detailed system architecture and data flow diagrams (see above)
+3. **README**: Comprehensive setup instructions and documentation (this file)
+
+## Design Decisions & Trade-offs
+
+### Key Decisions
+1. **FastAPI + PostgreSQL**: Chosen for production readiness, async support, and robust data persistence
+2. **Tavily Search API**: Provides high-quality web search results optimized for LLM consumption
+3. **OpenRouter**: Offers access to multiple LLM models with fallback options
+4. **Vector Embeddings**: Enables semantic search for better insight discovery
+5. **Next.js Frontend**: Modern React framework with excellent developer experience
+
+### Trade-offs
+1. **Cost vs Quality**: Using paid APIs (Tavily, OpenRouter) for better results vs free alternatives
+2. **Complexity vs Features**: Implemented async processing and WebSockets for better UX despite added complexity
+3. **Storage**: PostgreSQL with pgvector vs dedicated vector database (chose PostgreSQL for simplicity)
+4. **Local Embeddings**: FastEmbed for privacy and cost savings vs cloud embedding APIs
+
+### Assumptions
+1. Prompts are in English and relate to technology/business topics
+2. Users need both raw search results and AI-analyzed insights
+3. Real-time status updates improve user experience
+4. System should handle 100s of prompts per run efficiently
+
 ## License
 
-[Your License Here]
+This project is licensed under a Non-Commercial License. See LICENSE file for details.
 
-## Support
+## Contact
 
-For issues and questions, please create an issue in the repository.
+For questions or feedback regarding this challenge submission: zack@trymeridian.com
