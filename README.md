@@ -1,356 +1,273 @@
-# Meridian - Signal Detection System
+# Meridian
 
-## Founding Full-Stack Engineer - Take Home Challenge
+## AI-Powered Signal Detection & Analysis Platform
 
-### Context
-This is a prototype implementation of Spice, an advanced signal detection system for consumer brands powered by large language models. The system analyzes thousands of AI-generated answers daily to help customers understand their performance through actionable insights.
+Meridian is a sophisticated web intelligence platform that leverages Large Language Models (LLMs) to search, analyze, and extract actionable business insights from web content at scale. Originally developed as a founding full-stack engineer challenge for Spice, it demonstrates enterprise-grade architecture and advanced AI capabilities.
 
-### Problem Statement
-The system addresses the following requirements:
-1. **Web Search**: Searches the web for results relevant to natural-language prompts (e.g., "What is the best authentication provider for my application?")
-2. **Insight Analysis**: Analyzes retrieved responses for meaningful insights using LLM-powered analysis
-3. **Data Storage & API**: Stores all results and analysis insights, surfacing them via an API and web UI for marketers to understand insights
+### Key Features
 
-## Architecture Overview
+- **Intelligent Web Search**: Automated search across thousands of sources using Tavily API
+- **LLM-Powered Analysis**: Multi-model support through OpenRouter for content analysis
+- **Real-time Processing**: WebSocket-based live updates for analysis progress
+- **Semantic Search**: Vector similarity search using PostgreSQL with pgvector
+- **Insight Extraction**: Automated extraction of business-critical insights with confidence scoring
+- **Pattern Recognition**: Cross-source aggregation and clustering of related insights
+- **Cost Management**: Real-time LLM usage tracking and budget controls
 
-### System Architecture Diagram
+## Architecture
 
 ```
-┌─────────────────────────────────────────────────────────────────────┐
-│                           USER INTERFACE                             │
-│                                                                      │
-│  ┌──────────────────────────────────────────────────────────────┐  │
-│  │                    Next.js Frontend (Port 3000)               │  │
-│  │  - React Components                                           │  │
-│  │  - Material-UI Design                                         │  │
-│  │  - Real-time WebSocket Updates                                │  │
-│  └────────────────▲──────────────────────────────────────────────┘  │
-│                   │                                                  │
-└───────────────────┼──────────────────────────────────────────────────┘
-                    │
-                    │ HTTP/WebSocket
-                    │
-┌───────────────────▼──────────────────────────────────────────────────┐
-│                         BACKEND SERVICES                             │
-│                                                                      │
-│  ┌──────────────────────────────────────────────────────────────┐  │
-│  │              FastAPI Backend (Port 8000)                      │  │
-│  │                                                                │  │
-│  │  ┌─────────────┐  ┌─────────────┐  ┌────────────────────┐   │  │
-│  │  │   API       │  │  Analysis   │  │    WebSocket       │   │  │
-│  │  │  Endpoints  │──│   Pipeline  │──│     Handler        │   │  │
-│  │  └─────────────┘  └──────┬──────┘  └────────────────────┘   │  │
-│  │                           │                                   │  │
-│  │  ┌─────────────────────────▼──────────────────────────────┐  │  │
-│  │  │              Service Layer                              │  │  │
-│  │  │  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌──────────┐ │  │  │
-│  │  │  │ Search  │  │  LLM    │  │Embedding│  │  Insight  │ │  │  │
-│  │  │  │ Service │  │ Service │  │ Service │  │ Extractor │ │  │  │
-│  │  │  └────┬────┘  └────┬────┘  └────┬────┘  └─────┬────┘ │  │  │
-│  │  └───────┼─────────────┼────────────┼─────────────┼──────┘  │  │
-│  └──────────┼─────────────┼────────────┼─────────────┼──────────┘  │
-│             │             │            │             │              │
-└─────────────┼─────────────┼────────────┼─────────────┼──────────────┘
-              │             │            │             │
-              ▼             ▼            ▼             ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│                      EXTERNAL SERVICES                              │
-│                                                                      │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────────────────┐ │
-│  │   Tavily     │  │  OpenRouter  │  │     FastEmbed             │ │
-│  │  Search API  │  │   LLM API    │  │  (Local Embeddings)       │ │
-│  └──────────────┘  └──────────────┘  └──────────────────────────┘ │
-└─────────────────────────────────────────────────────────────────────┘
-              
-┌─────────────────────────────────────────────────────────────────────┐
-│                        DATA STORAGE                                 │
-│                                                                      │
-│  ┌──────────────────────────────────────────────────────────────┐  │
-│  │            PostgreSQL Database (Port 5432)                    │  │
-│  │                                                                │  │
-│  │  Tables:                                                      │  │
-│  │  - runs: Analysis run metadata                                │  │
-│  │  - prompts: User input prompts                                │  │
-│  │  - sources: Web search results                                │  │
-│  │  - insights: Extracted insights                               │  │
-│  │  - embeddings: Vector embeddings (pgvector)                   │  │
-│  │                                                                │  │
-│  └──────────────────────────────────────────────────────────────┘  │
-│                                                                      │
-│  ┌──────────────────────────────────────────────────────────────┐  │
-│  │              Redis Cache (Port 6379)                          │  │
-│  │  - Session management                                         │  │
-│  │  - API response caching                                       │  │
-│  │  - Rate limiting                                              │  │
-│  └──────────────────────────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────────────────────────┘
+┌─────────────────────┐
+│   Next.js Frontend  │ ← React 19, Material-UI, Real-time WebSockets
+│     (Port 3000)     │
+└─────────┬───────────┘
+          │ REST API + WebSocket
+┌─────────▼───────────┐
+│   FastAPI Backend   │ ← Python 3.13, Async, Background Tasks
+│     (Port 8000)     │
+└─────────┬───────────┘
+          │
+┌─────────▼───────────┐
+│   Data & Services   │ ← PostgreSQL (pgvector), Redis, External APIs
+└─────────────────────┘
 ```
 
-### Data Flow
+## Tech Stack
 
-1. **Input Phase**
-   - User submits prompts via Next.js UI or REST API
-   - Prompts are validated and stored in PostgreSQL
-   - A new analysis run is created with unique ID
-
-2. **Search Phase**
-   - Backend queries Tavily API for each prompt
-   - Search results are fetched, cleaned, and stored
-   - Web content is extracted and preprocessed
-
-3. **Analysis Phase**
-   - OpenRouter LLM analyzes search results
-   - Insights are extracted using custom prompts
-   - FastEmbed generates vector embeddings locally
-
-4. **Storage Phase**
-   - All data persisted to PostgreSQL
-   - Vector embeddings stored with pgvector
-   - Redis caches frequently accessed data
-
-5. **Retrieval Phase**
-   - Frontend queries insights via REST API
-   - WebSocket provides real-time status updates
-   - Semantic search enables insight discovery
-
-### Technology Stack
-
-- **Backend**: FastAPI with async Python
-- **Database**: PostgreSQL with pgvector extension for semantic search
-- **Cache**: Redis for session management and caching
-- **Frontend**: Next.js with React and Material-UI
-- **Search**: Tavily API for web search
-- **LLM**: OpenRouter for multi-model LLM access
+### Backend
+- **Framework**: FastAPI (Python 3.13) with async/await
+- **Database**: PostgreSQL 16 with pgvector extension
+- **Cache**: Redis 7 for caching and pub/sub
+- **Search API**: Tavily for web search
+- **LLM Provider**: OpenRouter (multi-model support)
 - **Embeddings**: FastEmbed for local vector generation
-- **Container**: Docker and Docker Compose for orchestration
+- **Task Queue**: Background task processing with WebSocket updates
 
-## Prerequisites
-
-- Docker and Docker Compose
-- Git
-- OpenAI or Anthropic API key (for LLM features)
+### Frontend
+- **Framework**: Next.js 15 with React 19 and Turbopack
+- **UI Library**: Material-UI (MUI) v7
+- **State Management**: Zustand + TanStack Query
+- **Real-time**: WebSocket client for live updates
+- **Styling**: Tailwind CSS + Emotion
+- **Charts**: Recharts for data visualization
 
 ## Quick Start
 
+### Prerequisites
+- Python 3.11+
+- Node.js 18+
+- Docker & Docker Compose
+- API Keys: Tavily, OpenRouter
+
+### Installation
+
 1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd meridian
-   ```
+```bash
+git clone https://github.com/yourusername/meridian.git
+cd meridian
+```
 
 2. **Set up environment variables**
-   ```bash
-   cp .env.example .env
-   # Edit .env with your configuration
-   ```
-
-3. **Start the development environment**
-   ```bash
-   ./scripts/dev.sh start
-   ```
-
-4. **Check service health**
-   ```bash
-   ./scripts/dev.sh health
-   ```
-
-## Development Commands
-
-The project includes a comprehensive development script at `./scripts/dev.sh`:
-
-### Basic Operations
 ```bash
-./scripts/dev.sh start          # Start all services
-./scripts/dev.sh stop           # Stop all services
-./scripts/dev.sh restart        # Restart all services
-./scripts/dev.sh status         # Show container status
-./scripts/dev.sh health         # Check service health
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env
 ```
 
-### Logging and Debugging
-```bash
-./scripts/dev.sh logs           # View all logs
-./scripts/dev.sh logs backend   # View specific service logs
-./scripts/dev.sh shell          # Enter backend shell
-./scripts/dev.sh shell postgres # Enter PostgreSQL shell
+Configure the following in `backend/.env`:
+```env
+# Database
+DATABASE_URL=postgresql://meridian:meridian@localhost:5432/meridian
+
+# Redis
+REDIS_URL=redis://localhost:6379
+
+# External APIs
+TAVILY_API_KEY=your_tavily_key
+OPENROUTER_API_KEY=your_openrouter_key
+
+# LLM Configuration
+DEFAULT_LLM_MODEL=anthropic/claude-3-5-sonnet
+MAX_TOKENS=2048
+TEMPERATURE=0.7
 ```
 
-### Database Operations
+3. **Start with Docker Compose**
 ```bash
-./scripts/dev.sh migrate        # Run database migrations
-./scripts/dev.sh make-migration "description"  # Create new migration
-./scripts/dev.sh reset-db       # Reset database (WARNING: deletes data)
+# Start all services
+docker-compose up -d
+
+# Initialize database
+cd backend
+alembic upgrade head
+python init_db.py  # Optional: Load sample data
 ```
 
-### Testing
+4. **Or run services separately**
 ```bash
-./scripts/dev.sh test-backend   # Run backend tests
-./scripts/dev.sh test-frontend  # Run frontend tests
+# Backend
+cd backend
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000
+
+# Frontend
+cd frontend
+npm install
+npm run dev
 ```
 
-### Maintenance
-```bash
-./scripts/dev.sh build          # Build all Docker images
-./scripts/dev.sh build backend  # Build specific service
-./scripts/dev.sh pull           # Pull latest base images
-./scripts/dev.sh clean          # Remove all containers and volumes
-```
-
-## Service URLs
-
-After starting the development environment, services are available at:
-
-- **Backend API**: http://localhost:8000
-  - API Documentation: http://localhost:8000/docs
-  - Alternative Docs: http://localhost:8000/redoc
-- **Frontend**: http://localhost:3000
-- **MinIO Console**: http://localhost:9001
-  - Default credentials: minioadmin/minioadmin
-- **PostgreSQL**: localhost:5432
-  - Default credentials: meridian/meridian_dev
-- **Redis**: localhost:6379
+5. **Access the application**
+- Frontend: http://localhost:3000
+- Backend API: http://localhost:8000
+- API Documentation: http://localhost:8000/docs
 
 ## Project Structure
 
 ```
 meridian/
-├── backend/              # FastAPI backend application
-│   ├── app/             # Application code
-│   ├── tests/           # Backend tests
-│   └── Dockerfile       # Backend container definition
-├── frontend/            # React frontend application
-│   ├── src/            # Frontend source code
-│   └── Dockerfile.dev  # Frontend development container
-├── docker/             # Docker-related files
-│   └── postgres/       # PostgreSQL initialization
-│       └── init.sql    # Database schema and setup
-├── scripts/            # Development scripts
-│   └── dev.sh         # Main development script
-├── docker-compose.yml  # Service orchestration
-├── .env.example       # Environment variable template
-└── README.md          # This file
+├── backend/
+│   ├── app/
+│   │   ├── api/v1/          # API endpoints
+│   │   ├── models/          # SQLAlchemy models
+│   │   ├── schemas/         # Pydantic schemas
+│   │   ├── services/        # Business logic
+│   │   │   ├── analysis/    # Analysis pipeline
+│   │   │   ├── llm/         # LLM providers
+│   │   │   ├── search/      # Search providers
+│   │   │   └── storage/     # Data persistence
+│   │   └── main.py          # FastAPI application
+│   ├── alembic/             # Database migrations
+│   ├── tests/               # Test suites
+│   └── docker-compose.yml   # Docker services
+├── frontend/
+│   ├── src/
+│   │   ├── app/             # Next.js app router
+│   │   ├── components/      # React components
+│   │   ├── hooks/           # Custom React hooks
+│   │   ├── lib/             # Utilities & clients
+│   │   └── stores/          # Zustand stores
+│   └── package.json         # Dependencies
+└── docker-compose.yml       # Full-stack setup
 ```
 
-## Database Schema
+## API Endpoints
 
-The system uses PostgreSQL with the pgvector extension for semantic search capabilities. Key tables include:
+### Run Management
+- `POST /api/v1/runs` - Create new analysis run
+- `GET /api/v1/runs` - List all runs
+- `GET /api/v1/runs/{id}` - Get run details
+- `GET /api/v1/runs/{id}/status` - Get run status
+- `DELETE /api/v1/runs/{id}` - Cancel run
 
-- **users**: User authentication and management
-- **projects**: Project organization
-- **web_sources**: Scraped web content metadata
-- **content_chunks**: Vectorized content for semantic search
-- **analysis_prompts**: LLM prompts for analysis
-- **analysis_results**: LLM analysis outputs
-- **jobs**: Background job queue
+### Insights
+- `GET /api/v1/insights` - List insights
+- `GET /api/v1/insights/{id}` - Get insight details
+- `POST /api/v1/insights/search` - Semantic search
+- `PATCH /api/v1/insights/{id}` - Update insight
+- `POST /api/v1/insights/{id}/validate` - Validate insight
 
-## Environment Variables
+### Sources
+- `GET /api/v1/sources` - List sources
+- `POST /api/v1/sources/upload` - Upload documents
+- `GET /api/v1/sources/{id}` - Get source details
 
-Key configuration options in `.env`:
+### WebSocket
+- `WS /api/v1/ws/{run_id}` - Real-time updates
 
-### Database
-- `POSTGRES_USER`: Database username
-- `POSTGRES_PASSWORD`: Database password
-- `POSTGRES_DB`: Database name
+## Testing
 
-### LLM Configuration
-- `OPENAI_API_KEY`: OpenAI API key
-- `ANTHROPIC_API_KEY`: Anthropic API key
-- `LLM_PROVIDER`: Default LLM provider (openai/anthropic)
-
-### Application
-- `APP_ENV`: Environment (development/staging/production)
-- `LOG_LEVEL`: Logging level (DEBUG/INFO/WARNING/ERROR)
-- `SECRET_KEY`: JWT secret key (change in production)
-
-## Development Workflow
-
-1. **Create a feature branch**
-   ```bash
-   git checkout -b feature/your-feature
-   ```
-
-2. **Make changes and test locally**
-   ```bash
-   ./scripts/dev.sh restart
-   ./scripts/dev.sh logs backend
-   ```
-
-3. **Run tests**
-   ```bash
-   ./scripts/dev.sh test-backend
-   ```
-
-4. **Create database migrations if needed**
-   ```bash
-   ./scripts/dev.sh make-migration "add new feature"
-   ./scripts/dev.sh migrate
-   ```
-
-5. **Commit and push changes**
-   ```bash
-   git add .
-   git commit -m "Add new feature"
-   git push origin feature/your-feature
-   ```
-
-## Troubleshooting
-
-### Services won't start
+### Backend Tests
 ```bash
-# Check Docker daemon is running
-docker ps
+cd backend
 
-# Check for port conflicts
-lsof -i :8000  # Backend
-lsof -i :3000  # Frontend
-lsof -i :5432  # PostgreSQL
+# Run all tests
+pytest
 
-# Reset everything
-./scripts/dev.sh clean
-./scripts/dev.sh start
+# Run with coverage
+pytest --cov=app --cov-report=html
+
+# Run specific test categories
+pytest tests/unit/
+pytest tests/integration/
+pytest tests/e2e/
 ```
 
-### Database connection issues
+### Test Coverage Areas
+- Unit tests for services and models
+- Integration tests for API endpoints
+- End-to-end pipeline tests
+- Performance and load testing
+
+## Deployment
+
+### Docker Production Build
 ```bash
-# Check PostgreSQL is healthy
-./scripts/dev.sh health
+# Build production images
+docker-compose -f docker-compose.prod.yml build
 
-# View PostgreSQL logs
-./scripts/dev.sh logs postgres
-
-# Reset database
-./scripts/dev.sh reset-db
+# Deploy with environment-specific config
+docker-compose -f docker-compose.prod.yml up -d
 ```
 
-### Permission issues
-```bash
-# Make sure scripts are executable
-chmod +x scripts/dev.sh
-```
+### Environment Variables
+See `.env.example` files in both `backend/` and `frontend/` directories for all configuration options.
 
-## Security Notes
+### Key Configurations
+- **Database**: PostgreSQL with pgvector for semantic search
+- **Caching**: Redis for performance optimization
+- **Rate Limiting**: Configurable API rate limits
+- **Model Selection**: Support for multiple LLM models
+- **Cost Controls**: Budget limits for LLM usage
 
-- Default credentials are for development only
-- Change all passwords and secrets in production
-- Use environment-specific `.env` files
-- Never commit `.env` files to version control
-- Rotate API keys regularly
+## Features in Detail
 
-## Contributing
+### Analysis Pipeline
+1. **Search Phase**: Query expansion and web search
+2. **Fetch Phase**: Content retrieval and cleaning
+3. **Analysis Phase**: LLM-powered insight extraction
+4. **Aggregation Phase**: Deduplication and clustering
+5. **Storage Phase**: Vector embeddings and indexing
 
-1. Follow the existing code structure
-2. Write tests for new features
-3. Update documentation as needed
-4. Use conventional commit messages
-5. Keep commits focused and atomic
+### Real-time Updates
+- WebSocket connection for live progress
+- Stage-by-stage status updates
+- Error handling and retry logic
+- Concurrent processing support
 
-## Deliverables
+### Semantic Search
+- Vector similarity search using pgvector
+- Hybrid search combining keywords and semantics
+- Relevance ranking and filtering
+- Cross-insight similarity detection
 
-This submission includes:
+## Development
 
-1. **Codebase**: Complete project repository with backend and frontend implementation
-2. **Architecture Diagram**: Detailed system architecture and data flow diagrams (see above)
-3. **README**: Comprehensive setup instructions and documentation (this file)
+### Code Quality
+- Type safety with TypeScript and Python type hints
+- Comprehensive error handling
+- Structured logging with correlation IDs
+- API documentation with OpenAPI/Swagger
+
+### Performance
+- Async/await for concurrent processing
+- Redis caching for frequently accessed data
+- Connection pooling for database
+- Optimized vector operations
+
+## Monitoring
+
+### Health Checks
+- `GET /api/v1/health` - System health status
+- Database connectivity checks
+- External service availability
+- Resource usage metrics
+
+### Logging
+- Structured JSON logging
+- Request/response tracking
+- Error aggregation
+- Performance metrics
 
 ## Design Decisions & Trade-offs
 
@@ -373,10 +290,20 @@ This submission includes:
 3. Real-time status updates improve user experience
 4. System should handle 100s of prompts per run efficiently
 
+## Contributing
+
+This project was created as a technical assessment. For any questions or feedback, please open an issue.
+
 ## License
 
-This project is licensed under a Non-Commercial License. See LICENSE file for details.
+This project uses a custom non-commercial license. See [LICENSE](LICENSE) file for details.
 
-## Contact
+## Acknowledgments
 
-For questions or feedback regarding this challenge submission: zack@trymeridian.com
+- Built for the founding full-stack engineer challenge at Spice
+- Powered by Tavily Search API and OpenRouter
+- UI components from Material-UI
+
+---
+
+**Note**: This is a demonstration of full-stack engineering capabilities with modern AI integration, real-time processing, and enterprise-grade architecture.
